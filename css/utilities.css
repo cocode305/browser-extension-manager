@@ -1,0 +1,80 @@
+:root {
+    --space-1: 0.5rem;
+    --space-2: 1rem;
+    --space-3: 1.5rem;
+    --space-4: 2rem;
+    --space-5: 3rem;
+
+    /* TEXT */
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.25rem;
+    --text-xl: 1.75rem;
+    --text-xxl: 2rem;
+
+    /* Color */
+
+    /* Background */
+    --theme: linear-gradient(180deg, #EBF2FC 0%, #EEF8F9 100%);
+
+    /* Neutral */
+    --base: #09153e;
+    --base-variant: #ededed;
+    --base-primary: hsl(226, 11%, 37%);
+    --secondary-color: #ededed;
+    --text-base: #09153e;
+    --text-primary: #545969;
+    --primary-color: #fbfdfe;
+    --accent: #de473f;
+    --accent-primary: #c7221a;
+    --accent: #de473f;
+    --box-shadow: rgba(0, 0, 0, 0.3);
+    --box-shadow-variant: rgba(33, 38, 54, 0.4);
+
+    /* Red */
+    --Red400: hsl(3, 86%, 64%);
+    --Red500: hsl(3, 71%, 56%);
+    --Red700: hsl(3, 77%, 44%);
+    }
+
+    .darkmode {
+        --theme: linear-gradient(180deg, #040918 0%, #091540 100%);
+        --base: #ededed;
+        --base-variant: #09153e;
+        --text-base: #ededed;
+        --text-primary: #c7c7c7;
+        --primary-color: #212636;
+        --secondary-color: #2f364b;
+        --box-shadow: rgba(33, 38, 54, 0.3);
+        --box-shadow-variant: rgba(84, 89, 105, 0.7);
+    }
+    
+    /* Spacing Utilities */
+    .mt-1 { margin-top: var(--space-1); }
+    .mt-2 { margin-top: var(--space-2); }
+    .mt-3 { margin-top: var(--space-3); }
+    .mt-4 { margin-top: var(--space-4); }
+    .mb-2 { margin-bottom: var(--space-2); }
+    .p-2 { padding: var(--space-2); }
+
+    /* Text Utilities */
+    .text-sm { font-size: var(--text-sm); }
+    .text-lg { font-size: var(--text-lg); }
+    .text-xl { font-size: var(--text-xl); }
+    .text-xxl { font-size: var(--text-xxl); }
+    .text-center { text-align: center; }
+
+    /* Layout Utilities */
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .flex-row { flex-direction: row; }
+    .gap-2 { gap: var(--space-2); }
+    .center { justify-content: center; align-items: center; }
+    .space-between {justify-content: space-between; align-items: center;}
+
+
+
+    /* MEDIA QUERIES */
+    @media (min-width: 768px) {
+        .md-row { flex-direction: row; }
+    }
