@@ -1,22 +1,22 @@
 const themeSwitch = document.getElementById("theme-switch");
 const filters = document.querySelector(".filter-controls");
-let darkmode = localStorage.getItem('darkmode');
 
 function enableDarkmode() {
-    document.body.classList.add('darkmode');
-    localStorage.setItem('darkmode', 'active')
+  document.body.classList.add('darkmode');
+  localStorage.setItem('darkmode', 'active');
 }
 
 function disableDarkmode() {
-    document.body.classList.remove('darkmode');
-    localStorage.setItem('darkmode', null)
+  document.body.classList.remove('darkmode');
+  localStorage.removeItem('darkmode');
 }
 
-if (darkmode !== 'active') enableDarkmode();
+if (localStorage.getItem('darkmode') === 'active') enableDarkmode();
 
 themeSwitch.addEventListener('click', () => {
-    darkmode = localStorage.getItem('darkmode');
-    darkmode !== 'active' ? enableDarkmode() : disableDarkmode();
+  document.body.classList.contains("darkmode")
+    ? disableDarkmode()
+    : enableDarkmode();
 });
 
 const extensionList = document.querySelector(".extension-list");
@@ -27,7 +27,7 @@ let appState = {
 }
 
 // Fetch Extensions, save current state and render UI
-async function getExtensions() {
+async function initApp() {
   try {
     let response = await fetch('./data/data.json');
 
@@ -47,7 +47,7 @@ async function getExtensions() {
     `<h2>${err.message}</h2>`
   }
 }
-getExtensions();
+initApp();
 
 // User Interaction
 extensionList.addEventListener("click", (e) => {
@@ -72,12 +72,11 @@ filters.addEventListener("click", (e) => {
   filterBtn.classList.add("active");
 
   if (filterBtn.name === "active") {
-    updateFilterState("displayActive");
+    updateFilterState("filterActive");
   } else if (filterBtn.name === "inactive") {
-
-    updateFilterState("displayInactive");
+    updateFilterState("filterInactive");
   } else {
-    updateFilterState("displayAll");
+    updateFilterState("filterAll");
   }
 });
 
@@ -102,6 +101,7 @@ const renderUI = () => {
   extensionList.append(fragment);
 }
 const createExtensionCard = (data, key) => {
+  const {logo, name, description, isActive} = data;
   const card = document.createElement("LI");
   card.classList.add("extension-card");
   card.setAttribute("data-card-id", `${key}`);
@@ -110,21 +110,21 @@ const createExtensionCard = (data, key) => {
   const cardDetails = document.createElement("DIV");
   cardDetails.classList.add("card-details");
 
-  const logo = document.createElement("IMG");
-  const logoSrc = `${data.logo}`;
-  const logoAltText = `${data.name} logo`;
-  logo.setAttribute("src", logoSrc);
-  logo.setAttribute("alt", logoAltText);
+  const logoImg = document.createElement("IMG");
+  const logoImgSrc = `${logo}`;
+  const logoAltText = `${name} logo`;
+  logoImg.setAttribute("src", logoImgSrc);
+  logoImg.setAttribute("alt", logoAltText);
 
   // Card Description
   const cardDesc = document.createElement("DIV");
   cardDesc.classList.add("card-desc");
 
   const title = document.createElement("H3");
-  title.textContent = `${data.name}`;
+  title.textContent = `${name}`;
 
   const desc = document.createElement("P");
-  desc.textContent = `${data.description}`;
+  desc.textContent = `${description}`;
 
   const extensionControls = document.createElement("DIV");
   extensionControls.classList.add("extension-control");
@@ -135,35 +135,38 @@ const createExtensionCard = (data, key) => {
 
   const extensionSwitchBtn = document.createElement("BUTTON");
   extensionSwitchBtn.classList.add("extension-switch");
-  if (data.isActive) extensionSwitchBtn.classList.add('switch-on');
+  if (isActive) extensionSwitchBtn.classList.add('switch-on');
   extensionSwitchBtn.innerHTML = `<span class="switch-toggle"></span>`;
 
   cardDesc.append(title, desc);
-  cardDetails.append(logo, cardDesc);
+  cardDetails.append(logoImg, cardDesc);
   extensionControls.append(button, extensionSwitchBtn);
   card.append(cardDetails, extensionControls);
 
   return card;
 }
 const updateFilterState = (action) => {
-  if (action === "displayActive") {
+  if (action === "filterActive") {
     appState.filter = "active";
     renderUI();
-  } else if (action === "displayInactive") {
+  } else if (action === "filterInactive") {
       appState.filter = "inactive";
       renderUI();
-  } else if (action === "displayAll") {
+  } else if (action === "filterAll") {
       appState.filter = "all";
       renderUI();
   }
 };
 const updateState = (action, extensionId) => {
-  if (!appState.extensions[extensionId]) return; 
-
-  const extension = appState.extensions[extensionId];
+  const extId = parseInt(extensionId);
+  const extension = appState.extensions.find(ext => ext.id === extId);
+  
+  if (!extension) return; 
 
   if (action === "remove") {
-    console.log("Deleted: ", extensionId);
+    const newExts = appState.extensions.filter((item) => item.id !== extension.id);
+    appState.extensions = newExts;
+    renderUI();
   } else if (action === "toggle") {
     if (extension.isActive === true) {
       extension.isActive = false;
